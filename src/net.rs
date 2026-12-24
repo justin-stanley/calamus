@@ -1098,7 +1098,12 @@ impl PinnedClients {
 pub fn install_crypto_provider() {
     static ONCE: std::sync::Once = std::sync::Once::new();
     ONCE.call_once(|| {
-        let _ = rustls::crypto::ring::default_provider().install_default();
+        // Deprecated since rustls 0.23.48 for having no post-quantum key
+        // exchange, not for a defect. ring is the deliberate choice here: the
+        // alternative, aws-lc-rs, is kept out of the graph (`scripts/ci.sh`).
+        #[allow(deprecated)]
+        let ring = rustls::crypto::ring::default_provider();
+        let _ = ring.install_default();
     });
 }
 
