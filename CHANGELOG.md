@@ -44,6 +44,9 @@ fetcher, extracted into a library. Not yet published.
   a C compiler is needed, CMake is not. `calamus::net::install_crypto_provider` installs the
   provider idempotently; the client calls it. `scripts/ci.sh` fails if `aws-lc-sys` or
   `aws-lc-rs` returns.
+- rustls 0.23.48 deprecates its ring provider (no post-quantum key exchange) and 0.23.49 the
+  config builders that read the process default. ring stays, with the deprecation allowed where
+  it is installed; the test server names its provider explicitly. No behaviour changes.
 
 ### Stricter than FeatherReader
 
