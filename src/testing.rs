@@ -389,7 +389,12 @@ where
     let certs: Vec<CertificateDer<'static>> = pem_certs(leaf.leaf_pem.as_bytes());
     let key: PrivateKeyDer<'static> = pem_key(leaf.leaf_key_pem.as_bytes());
 
-    let config = tokio_rustls::rustls::ServerConfig::builder()
+    let provider = tokio_rustls::rustls::crypto::CryptoProvider::get_default()
+        .expect("a process-wide crypto provider was just installed")
+        .clone();
+    let config = tokio_rustls::rustls::ServerConfig::builder_with_provider(provider)
+        .with_safe_default_protocol_versions()
+        .expect("the provider supports the default TLS versions")
         .with_no_client_auth()
         .with_single_cert(certs, key)
         .expect("test server TLS config");
